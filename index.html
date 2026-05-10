@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SKY JUMP - Target 300! Lompat Rintangan!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .game-container {
+            max-width: 450px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, rgba(30,30,60,0.95), rgba(15,15,35,0.95));
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 15px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,69,0,0.5);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .game-header h1 {
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, #ff4500, #ff6600);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .developer {
+            font-size: 0.65rem;
+            color: #ff6600;
+            margin-top: 3px;
+        }
+
+        .target-badge {
+            background: linear-gradient(135deg, #ff4500, #ff6600);
+            border-radius: 20px;
+            padding: 5px;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 0.75rem;
+            color: white;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .stat-box {
+            background: rgba(0,0,0,0.5);
+            border-radius: 12px;
+            padding: 6px 3px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.5rem;
+            color: #aaa;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ff6600;
+        }
+
+        .streak-panel {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 15px;
+            padding: 8px;
+            text-align: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 1px solid #ff6600;
+        }
+
+        .streak-panel:active {
+            transform: scale(0.98);
+        }
+
+        .streak-label {
+            font-size: 0.6rem;
+            color: #ff6600;
+        }
+
+        .streak-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffaa00;
+        }
+
+        .canvas-wrapper {
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: linear-gradient(180deg, #1a1a3a, #0a0a2a);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .progress-bar {
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            height: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #ff6600, #ff4500);
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #ff4500, #ff6600);
+            color: white;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #444, #222);
+            color: white;
+        }
+
+        .message-area {
+            background: rgba(0,0,0,0.7);
+            border-radius: 15px;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.65rem;
+            color: #ffaa00;
+            min-height: 50px;
+        }
+
+        .instruction {
+            font-size: 0.55rem;
+            color: #888;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #ff4500, #ffaa00);
+            border-radius: 30px;
+            padding: 20px;
+            text-align: center;
+            max-width: 260px;
+        }
+
+        .modal-content h2 {
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .hadiah-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #cc0000;
+            margin: 10px 0;
+        }
+
+        .modal-btn {
+            background: #1a1a2e;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="game-card">
+        <div class="game-header">
+            <h1>⚡ SKY JUMP 300 ⚡</h1>
+            <div class="developer">👨‍💻 Developer: Wahyu Rafi Firmansyah</div>
+        </div>
+
+        <div class="target-badge">
+            🎯 TARGET: KUMPULKAN 300 POIN UNTUK MENANG! 🎯
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-box"><div class="stat-label">SKOR</div><div class="stat-value" id="score">0</div></div>
+            <div class="stat-box"><div class="stat-label">TERBAIK</div><div class="stat-value" id="highScore">0</div></div>
+            <div class="stat-box"><div class="stat-label">TARGET</div><div class="stat-value" id="targetLeft">300</div></div>
+            <div class="stat-box"><div class="stat-label">KECEPATAN</div><div class="stat-value" id="speedValue">5</div></div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="streak-panel" id="streakPanel" onclick="checkReward()">
+            <div class="streak-label">🏆 WIN STREAK (Klik jika menang 5x!) 🏆</div>
+            <div class="streak-value" id="streakCount">0</div>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="400" height="500" style="width:100%; height:auto; max-width:400px; aspect-ratio:400/500"></canvas>
+        </div>
+
+        <div class="control-buttons">
+            <button class="btn btn-start" id="startBtn">🚀 MULAI LARI</button>
+            <button class="btn btn-reset" id="resetBtn">🔄 RESET</button>
+        </div>
+
+        <div class="message-area" id="messageArea">
+            ✨ Klik MULAI LARI! Tekan layar untuk melompat. KUMPULKAN 300 POIN! ✨
+        </div>
+        <div class="instruction">
+            📱 HP: TEKAN LAYAR | 💻 LAPTOP: KLIK / SPASI | Lewati rintangan = +10 poin | Kena = GAME OVER
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="rewardModal">
+    <div class="modal-content">
+        <h2>🎊 SELAMAT! 🎊</h2>
+        <p>Kamu berhasil <span id="winCount">5</span> kali menang!</p>
+        <div class="hadiah-text">🍔 ANE JAJANIN! 🍟</div>
+        <p>📞 Hubungi: <strong>Wahyu Rafi Firmansyah</strong></p>
+        <button class="modal-btn" onclick="closeModal()">🔥 AMBIL HADIAH</button>
+    </div>
+</div>
+
+<script>
+    // CANVAS
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 400;
+    canvas.height = 500;
+
+    // TARGET SKOR
+    const TARGET_SCORE = 300;
+    
+    // GAME VARIABLES
+    let gameRunning = false;
+    let animationId = null;
+    let score = 0;
+    let distance = 0;
+    let highScore = 0;
+    let winStreak = 0;
+    
+    // PLAYER
+    let player = {
+        x: 70,
+        y: 400,
+        width: 25,
+        height: 25,
+        groundY: 400,
+        isJumping: false,
+        velocityY: 0,
+        gravity: 0.8,
+        jumpPower: -12
+    };
+
+    // OBSTACLES
+    let obstacles = [];
+    let frameCounter = 0;
+    let gameSpeed = 5;
+    let baseSpeed = 5;
+    
+    // DOM elements
+    const scoreEl = document.getElementById('score');
+    const highScoreEl = document.getElementById('highScore');
+    const targetLeftEl = document.getElementById('targetLeft');
+    const speedValueEl = document.getElementById('speedValue');
+    const streakCountEl = document.getElementById('streakCount');
+    const messageArea = document.getElementById('messageArea');
+    const progressFill = document.getElementById('progressFill');
+
+    function loadHighScore() {
+        let saved = localStorage.getItem('jumpHighScore300');
+        if(saved) {
+            highScore = parseInt(saved);
+            highScoreEl.textContent = highScore;
+        }
+    }
+    
+    function saveHighScore() {
+        if(score > highScore) {
+            highScore = score;
+            highScoreEl.textContent = highScore;
+            localStorage.setItem('jumpHighScore300', highScore);
+        }
+    }
+    
+    function loadStreak() {
+        let saved = localStorage.getItem('jumpStreak300');
+        if(saved) {
+            winStreak = parseInt(saved);
+            if(winStreak >= 5) winStreak = 0;
+            streakCountEl.textContent = winStreak;
+        }
+    }
+    
+    function saveStreak() {
+        localStorage.setItem('jumpStreak300', winStreak);
+        streakCountEl.textContent = winStreak;
+    }
+    
+    function updateProgress() {
+        let percent = (score / TARGET_SCORE) * 100;
+        if(percent > 100) percent = 100;
+        progressFill.style.width = percent + '%';
+        let left = TARGET_SCORE - score;
+        if(left < 0) left = 0;
+        targetLeftEl.textContent = left;
+    }
+    
+    function jump() {
+        if(!gameRunning) return;
+        if(!player.isJumping) {
+            player.isJumping = true;
+            player.velocityY = player.jumpPower;
+            messageArea.innerHTML = '🦘 LONCAT! Target: ' + (TARGET_SCORE - score) + ' poin lagi!';
+            setTimeout(() => {
+                if(gameRunning) messageArea.innerHTML = '🏃 Lewati rintangan! Setiap lewat +10 poin! Target 300!';
+            }, 800);
+        }
+    }
+    
+    function spawnObstacle() {
+        let types = ['box', 'spike'];
+        let type = types[Math.floor(Math.random() * 2)];
+        let width = 20;
+        let height = 25;
+        if(type === 'spike') { width = 22; height = 20; }
+        
+        obstacles.push({
+            x: canvas.width,
+            y: player.groundY - height + 10,
+            width: width,
+            height: height,
+            type: type,
+            passed: false
+        });
+    }
+    
+    function resetGame() {
+        if(gameRunning) {
+            if(animationId) cancelAnimationFrame(animationId);
+            gameRunning = false;
+        }
+        
+        score = 0;
+        distance = 0;
+        gameSpeed = baseSpeed;
+        obstacles = [];
+        frameCounter = 0;
+        player.y = player.groundY;
+        player.isJumping = false;
+        player.velocityY = 0;
+        
+        scoreEl.textContent = score;
+        speedValueEl.textContent = gameSpeed.toFixed(1);
+        updateProgress();
+        
+        draw();
+        messageArea.innerHTML = '🔄 Game direset! Target 300 poin! Klik MULAI LARI!';
+    }
+    
+    function gameOver() {
+        if(!gameRunning) return;
+        gameRunning = false;
+        if(animationId) cancelAnimationFrame(animationId);
+        
+        winStreak = 0;
+        saveStreak();
+        
+        messageArea.innerHTML = `💀 GAME OVER! Skor: ${score} dari target 300. Kena rintangan! Coba lagi! 💀`;
+        saveHighScore();
+        draw();
+        
+        ctx.fillStyle = 'rgba(0,0,0,0.8)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ff4444';
+        ctx.font = 'bold 20px Poppins';
+        ctx.textAlign = 'center';
+        ctx.fillText('GAME OVER!', canvas.width/2, canvas.height/2);
+        ctx.fillStyle = '#ff6600';
+        ctx.font = '14px Poppins';
+        ctx.fillText(`Skor: ${score} / ${TARGET_SCORE}`, canvas.width/2, canvas.height/2 + 40);
+    }
+    
+    function win() {
+        if(!gameRunning) return;
+        gameRunning = false;
+        if(animationId) cancelAnimationFrame(animationId);
+        
+        winStreak++;
+        saveStreak();
+        messageArea.innerHTML = `🎉🎉🎉 MENANG! Skor: ${score} dari target ${TARGET_SCORE}! Streak: ${winStreak}x 🎉🎉🎉`;
+        
+        if(winStreak >= 5) {
+            showRewardModal();
+        } else {
+            setTimeout(() => {
+                messageArea.innerHTML = `✨ Klik MULAI LARI untuk lanjut! Butuh ${5-winStreak} kemenangan lagi untuk hadiah! ✨`;
+            }, 3000);
+        }
+        saveHighScore();
+        draw();
+    }
+    
+    function checkReward() {
+        if(winStreak >= 5) {
+            showRewardModal();
+        } else {
+            messageArea.innerHTML = `⚠️ Kamu baru menang ${winStreak}x berturut-turut! Butuh ${5-winStreak} kemenangan lagi untuk hadiah! ⚠️`;
+        }
+    }
+    
+    function showRewardModal() {
+        document.getElementById('winCount').textContent = winStreak;
+        document.getElementById('rewardModal').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('rewardModal').classList.remove('active');
+        messageArea.innerHTML = '🎊 Selamat! Jangan lupa hubungi Wahyu Rafi Firmansyah untuk klaim hadiahmu! 🎊';
+    }
+    
+    function updateGame() {
+        if(!gameRunning) return;
+        
+        // MAKIN LAMA MAKIN CEPAT!
+        gameSpeed = baseSpeed + Math.floor(distance / 200);
+        if(gameSpeed > 14) gameSpeed = 14;
+        speedValueEl.textContent = gameSpeed.toFixed(1);
+        
+        // FISIK LOMPAT
+        if(player.isJumping) {
+            player.velocityY += player.gravity;
+            player.y += player.velocityY;
+            
+            if(player.y >= player.groundY) {
+                player.y = player.groundY;
+                player.isJumping = false;
+                player.velocityY = 0;
+            }
+            if(player.y < 150) player.y = 150;
+        }
+        
+        // UPDATE RINTANGAN
+        for(let i=0; i<obstacles.length; i++) {
+            let obs = obstacles[i];
+            obs.x -= gameSpeed;
+            
+            // CEK TABRAKAN
+            if(!obs.passed && 
+               player.x < obs.x + obs.width &&
+               player.x + player.width > obs.x &&
+               player.y < obs.y + obs.height &&
+               player.y + player.height > obs.y) {
+                gameOver();
+                return;
+            }
+            
+            // BERI SKOR JIKA LEWAT (+10 POIN)
+            if(!obs.passed && obs.x + obs.width < player.x) {
+                obs.passed = true;
+                score += 10;
+                scoreEl.textContent = score;
+                updateProgress();
+                messageArea.innerHTML = `✅ +10 poin! Skor: ${score} / ${TARGET_SCORE} | Jarak: ${Math.floor(distance)}m`;
+                setTimeout(() => {
+                    if(gameRunning) messageArea.innerHTML = '🏃 Lanjutkan! Lewati rintangan! Target 300 poin! 🏃';
+                }, 500);
+                
+                // CEK APAKAH SUDAH MENANG (SKOR 300)
+                if(score >= TARGET_SCORE) {
+                    win();
+                    return;
+                }
+            }
+            
+            // HAPUS RINTANGAN DI LUAR LAYAR
+            if(obs.x + obs.width < 0) {
+                obstacles.splice(i,1);
+                i--;
+            }
+        }
+        
+        // JARAK & KECEPATAN
+        distance += 0.5;
+        
+        // BUAT RINTANGAN BARU
+        frameCounter++;
+        let spawnGap = Math.max(45, 75 - Math.floor(distance / 150));
+        if(frameCounter > spawnGap && obstacles.length < 5) {
+            frameCounter = 0;
+            spawnObstacle();
+        }
+    }
+    
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // TANAH
+        ctx.fillStyle = '#2d5016';
+        ctx.fillRect(0, player.groundY + 10, canvas.width, 10);
+        ctx.fillStyle = '#4a8c1a';
+        ctx.fillRect(0, player.groundY + 8, canvas.width, 5);
+        
+        // GARIS LARI
+        ctx.strokeStyle = '#ff6600';
+        ctx.setLineDash([10, 20]);
+        ctx.beginPath();
+        ctx.moveTo(0, player.groundY + 13);
+        ctx.lineTo(canvas.width, player.groundY + 13);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        // GAMBAR RINTANGAN
+        for(let obs of obstacles) {
+            if(obs.type === 'box') {
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.fillStyle = '#c0392b';
+                ctx.fillRect(obs.x+3, obs.y+3, obs.width-6, obs.height-6);
+            } else {
+                ctx.fillStyle = '#ff6600';
+                ctx.beginPath();
+                ctx.moveTo(obs.x, obs.y+obs.height);
+                ctx.lineTo(obs.x+obs.width/2, obs.y);
+                ctx.lineTo(obs.x+obs.width, obs.y+obs.height);
+                ctx.fill();
+            }
+        }
+        
+        // GAMBAR PEMAIN
+        ctx.fillStyle = '#00ccff';
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#ff6600';
+        ctx.fillRect(player.x, player.y, player.width, player.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(player.x+5, player.y+5, 5, 5);
+        ctx.fillRect(player.x+15, player.y+5, 5, 5);
+        ctx.fillStyle = '#ff6600';
+        ctx.fillRect(player.x+10, player.y+15, 5, 5);
+        ctx.shadowBlur = 0;
+        
+        // INFORMASI
+        ctx.font = 'bold 10px Poppins';
+        ctx.fillStyle = '#00ff88';
+        ctx.fillText(`SPEED: ${gameSpeed.toFixed(1)}`, 10, 30);
+        ctx.fillStyle = '#ffd700';
+        ctx.fillText(`TARGET: ${TARGET_SCORE}`, canvas.width-70, 30);
+        
+        // EFEK JIKA SKOR SUDAH TINGGI
+        if(score > 200) {
+            ctx.font = 'bold 12px Poppins';
+            ctx.fillStyle = '#ff4500';
+            ctx.fillText(`🔥 ${score}/${TARGET_SCORE} 🔥`, canvas.width/2-40, 55);
+        }
+    }
+    
+    function gameLoop() {
+        if(!gameRunning) return;
+        updateGame();
+        draw();
+        animationId = requestAnimationFrame(gameLoop);
+    }
+    
+    function startGame() {
+        if(gameRunning) {
+            messageArea.innerHTML = '⚠️ Game sedang berjalan! Klik RESET dulu!';
+            return;
+        }
+        
+        resetGame();
+        gameRunning = true;
+        score = 0;
+        distance = 0;
+        gameSpeed = baseSpeed;
+        obstacles = [];
+        frameCounter = 0;
+        player.y = player.groundY;
+        player.isJumping = false;
+        player.velocityY = 0;
+        
+        scoreEl.textContent = score;
+        speedValueEl.textContent = gameSpeed.toFixed(1);
+        updateProgress();
+        
+        spawnObstacle();
+        
+        messageArea.innerHTML = '🎮 MULAI! Tekan layar untuk LOMPAT! KUMPULKAN 300 POIN! 🎮';
+        gameLoop();
+    }
+    
+    // EVENT
+    function handleJump(e) {
+        e.preventDefault();
+        jump();
+    }
+    
+    canvas.addEventListener('touchstart', handleJump, { passive: false });
+    canvas.addEventListener('click', handleJump);
+    
+    document.addEventListener('keydown', function(e) {
+        if(e.code === 'Space' && gameRunning) {
+            e.preventDefault();
+            jump();
+        }
+    });
+    
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('resetBtn').addEventListener('click', function() {
+        if(gameRunning) {
+            if(animationId) cancelAnimationFrame(animationId);
+            gameRunning = false;
+        }
+        resetGame();
+    });
+    
+    // INIT
+    loadHighScore();
+    loadStreak();
+    resetGame();
+    draw();
+</script>
+</body>
+</html>
